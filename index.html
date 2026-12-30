@@ -84,7 +84,7 @@
   <main class="widget" aria-label="2027 교환독서 일정">
     <p class="eyebrow">
       <svg class="book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M12 6C9.5 3.9 6.5 3.7 3 4.5v14c3.5-.8 6.5-.6 9 1.5 2.5-2.1 5.5-2.3 9-1.5v-14C17.5 3.7 14.5 3.9 12 6Z"/></svg>
-      121212 BOOK CLUB
+      2027 BOOK CLUB
     </p>
     <section aria-live="polite" aria-atomic="true" id="countdown">
       <h1 id="title">다음 책 교환까지</h1>
@@ -105,6 +105,7 @@
   // 일정이 바뀌면 이 부분만 수정하세요. 월은 1~12로 입력합니다.
   const config = {
     timeZone: 'Asia/Seoul',
+    selectionEnd: [2027, 1, 17],
     firstStart: [2027, 1, 31],
     firstEnd: [2027, 2, 7],
     monthlyFirst: [2027, 3, 1],
@@ -155,12 +156,13 @@
       };
     }
     if(next) {
+      const selecting = next.kind==='first' && today<=civil(config.selectionEnd);
       return {
         title:next.kind==='first'?'첫 책 교환까지':next.kind==='return'?'책 반환까지':'다음 책 교환까지',
         number:dd(next.start-today),
         date:`${next.kind==='return'?'반환':'발송'} 기간 · ${range(next.start,next.end)}`,
-        phase:next.kind==='first'?'도서 선정 · 준비':'독서 · 기록',
-        routine:next.kind==='first'?'책을 고르고 읽고 준비하는 시간':routine,
+        phase:next.kind==='first'?(selecting?'도서 선정':'도서 준비'):'독서 · 기록',
+        routine:next.kind==='first'?(selecting?'책 고르기':'추천사 작성·메모 남기기'):routine,
       };
     }
     return {title:'열두 권의 여행이 끝났습니다',number:'완료',date:'함께 읽고 나눈 모든 이야기에 감사해요.',phase:'교환독서 종료',routine:'2027 · 우리의 열두 권',done:true};
