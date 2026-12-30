@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="2027 교환독서 모임의 월별 책 발송 D-day 위젯">
+  <title>우리의 열두 권 · 책 교환 D-day</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #f5f1e8;
+      --ink: #514437;
+      --muted: #756455;
+      --accent: #435747;
+      --line: #dcd2c2;
+      --pill: #e8e9df;
+      --track: #e2dbcf;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #272923;
+        --ink: #eee6d8;
+        --muted: #c5b8a4;
+        --accent: #c0cfae;
+        --line: #44483e;
+        --pill: #363f33;
+        --track: #3f423a;
+      }
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 6px;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+    .widget {
+      background: var(--paper);
+      width: 100%;
+      max-width: 680px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 20px clamp(14px, 5vw, 34px) 17px;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font: 600 10px/1.3 Georgia, serif;
+      letter-spacing: .17em;
+      color: var(--accent);
+      margin: 0 0 10px;
+    }
+    .book { width: 17px; height: 17px; flex: none; }
+    h1 { margin: 0; font-size: clamp(14px, 3.5vw, 17px); font-weight: 500; line-height: 1.5; }
+    .number {
+      margin: 3px 0 5px;
+      color: var(--ink);
+      font: 400 clamp(45px, 13vw, 76px)/1.03 Georgia, "Times New Roman", serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      letter-spacing: -.055em;
+    }
+    .number.done { font-size: clamp(34px, 10vw, 52px); letter-spacing: -.03em; }
+    .date { margin: 0; font-size: 12px; line-height: 1.55; color: var(--muted); }
+    .separator { border: 0; border-top: 1px solid var(--line); margin: 15px 0 12px; }
+    .footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 9px; font-size: 11px; color: var(--muted); line-height: 1.6; }
+    .phase { display: inline-flex; align-items: center; gap: 5px; color: var(--accent); background: var(--pill); border-radius: 99px; padding: 3px 9px; font-weight: 600; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .routine { white-space: normal; }
+    @media (max-width: 300px) { .widget { padding: 15px 10px 12px; } .eyebrow { font-size: 9px; letter-spacing: .1em; } .separator { margin: 11px 0 8px; } }
+    @media (max-height: 200px) and (min-width: 301px) { .widget { padding-top: 11px; padding-bottom: 9px; } .number { font-size: 44px; } .separator { margin: 8px 0 6px; } .eyebrow { margin-bottom: 4px; } }
+  </style>
+</head>
+<body>
+  <main class="widget" aria-label="2027 교환독서 일정">
+    <p class="eyebrow">
+      <svg class="book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6v14M12 6C9.5 3.9 6.5 3.7 3 4.5v14c3.5-.8 6.5-.6 9 1.5 2.5-2.1 5.5-2.3 9-1.5v-14C17.5 3.7 14.5 3.9 12 6Z"/></svg>
+      2027 &nbsp;·&nbsp; BOOK CLUB
+    </p>
+    <section aria-live="polite" aria-atomic="true" id="countdown">
+      <h1 id="title">다음 책 교환까지</h1>
+      <div id="number" class="number">–</div>
+      <p id="date" class="date">일정을 확인하는 중</p>
+    </section>
+    <hr class="separator">
+    <div class="footer">
+      <span class="phase"><span class="dot" aria-hidden="true"></span><span id="phase">교환독서</span></span>
+      <span id="routine" class="routine">매월 1–7일 발송 · 8일–말일 독서</span>
+    </div>
+    <noscript><p class="date">D-day 표시를 위해 JavaScript가 필요합니다.</p></noscript>
+  </main>
+<script>
+  'use strict';
+  // 날짜 설정: 첫 발송은 1월 말로 안내되어 있어 1월 31일을 기본값으로 설정.
+  // 2028년 1월에는 마지막 책을 원래 주인에게 반환한다고 가정.
+  // 일정이 바뀌면 이 부분만 수정하세요. 월은 1~12로 입력합니다.
+  const config = {
+    timeZone: 'Asia/Seoul',
+    firstStart: [2027, 1, 31],
+    firstEnd: [2027, 2, 7],
+    monthlyFirst: [2027, 3, 1],
+    monthlyLast: [2027, 12, 1],
+    sendStartDay: 1,
+    sendEndDay: 7,
+    returnStart: [2028, 1, 1],
+    returnEnd: [2028, 1, 7],
+  };
+  const DAY = 86400000;
+  const civil = ([y,m,d]) => Date.UTC(y,m-1,d) / DAY;
+  const parts = (day) => { const t = new Date(day*DAY); return [t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()]; };
+  const dayInSeoul = (now = new Date()) => {
+    const p = new Intl.DateTimeFormat('en-CA', {timeZone:config.timeZone,year:'numeric',month:'numeric',day:'numeric'}).formatToParts(now);
+    const get = (type) => Number(p.find(x=>x.type===type).value);
+    return civil([get('year'),get('month'),get('day')]);
+  };
+  const format = (day, year = false) => { const [y,m,d] = parts(day); return `${year ? y+'년 ' : ''}${m}월 ${d}일`; };
+  const range = (start,end) => {
+    const [sy,sm,sd]=parts(start), [ey,em,ed]=parts(end);
+    if(sy===ey && sm===em) return `${sy}년 ${sm}월 ${sd}–${ed}일`;
+    if(sy===ey) return `${sy}년 ${sm}월 ${sd}일–${em}월 ${ed}일`;
+    return `${format(start,true)}–${format(end,true)}`;
+  };
+  function buildWindows(c) {
+    const windows = [{start:civil(c.firstStart),end:civil(c.firstEnd),kind:'first'}];
+    let [y,m]=c.monthlyFirst;
+    while(civil([y,m,1])<=civil(c.monthlyLast)) {
+      windows.push({start:civil([y,m,c.sendStartDay]),end:civil([y,m,c.sendEndDay]),kind:'regular'});
+      if(++m===13) { m=1; y++; }
+    }
+    if(c.returnStart && c.returnEnd) windows.push({start:civil(c.returnStart),end:civil(c.returnEnd),kind:'return'});
+    return windows.sort((a,b)=>a.start-b.start);
+  }
+  const windows = buildWindows(config);
+  const dd = (days) => days===0 ? 'D-DAY' : `D−${days}`;
+  function getState(today) {
+    const current=windows.find(w=>w.start<=today && today<=w.end);
+    const next=windows.find(w=>today<w.start);
+    const routine = `매월 ${config.sendStartDay}–${config.sendEndDay}일 발송 · ${config.sendEndDay+1}일–말일 독서`;
+    if(current) {
+      return {
+        title:current.kind==='return' ? '책 반환 마감까지' : '이번 책 발송 마감까지',
+        number:dd(current.end-today),
+        date:`${current.kind==='return'?'반환':'발송'} 기간 · ${range(current.start,current.end)}`,
+        phase:current.kind==='return'?'책 반환 기간':'책 발송 기간',
+        routine:current.end===today?'오늘까지 책을 보내 주세요':current.kind==='return'?'책을 원래 주인에게 돌려주세요':'다음 사람에게 책을 보내 주세요',
+      };
+    }
+    if(next) {
+      return {
+        title:next.kind==='first'?'첫 책 교환까지':next.kind==='return'?'책 반환까지':'다음 책 교환까지',
+        number:dd(next.start-today),
+        date:`${next.kind==='return'?'반환':'발송'} 기간 · ${range(next.start,next.end)}`,
+        phase:next.kind==='first'?'도서 선정 · 준비':'독서 · 기록',
+        routine:next.kind==='first'?'책을 고르고 읽고 준비하는 시간':routine,
+      };
+    }
+    return {title:'열두 권의 여행이 끝났습니다',number:'완료',date:'함께 읽고 나눈 모든 이야기에 감사해요.',phase:'교환독서 종료',routine:'2027 · 우리의 열두 권',done:true};
+  }
+  let renderedDay=null;
+  function render() {
+    const today=dayInSeoul();
+    if(today===renderedDay) return;
+    renderedDay=today;
+    const state=getState(today);
+    for(const key of ['title','number','date','phase','routine']) document.getElementById(key).textContent=state[key];
+    document.getElementById('number').classList.toggle('done',!!state.done);
+  }
+  render();
+  // 한국 시간 기준 자정을 지나면 열린 페이지에서도 자동으로 갱신.
+  setInterval(render,15000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) render();});
+</script>
+</body>
+</html>
