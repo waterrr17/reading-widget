@@ -158,9 +158,9 @@
     if(next) {
       const selecting = next.kind==='first' && today<=civil(config.selectionEnd);
       return {
-        title:next.kind==='first'?'첫 책 교환까지':next.kind==='return'?'책 반환까지':'다음 책 교환까지',
-        number:dd(next.start-today),
-        date:`${next.kind==='return'?'반환':'발송'} 기간 · ${range(next.start,next.end)}`,
+        title:selecting?'책 선정까지':next.kind==='first'?'첫 책 교환까지':next.kind==='return'?'책 반환까지':'다음 책 교환까지',
+        number:dd((selecting?civil(config.selectionEnd):next.start)-today),
+        date:selecting?`선정 마감 · ${format(civil(config.selectionEnd),true)}`:`${next.kind==='return'?'반환':'발송'} 기간 · ${range(next.start,next.end)}`,
         phase:next.kind==='first'?(selecting?'도서 선정':'도서 준비'):'독서 · 기록',
         routine:next.kind==='first'?(selecting?'책 고르기':'추천사 작성·메모 남기기'):routine,
       };
